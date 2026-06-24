@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Tic Tac Toe Game</title>
+
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #111;
+    color: white;
+    text-align: center;
+    margin-top: 50px;
+  }
+
+  h1 {
+    color: #00ffcc;
+  }
+
+  .board {
+    display: grid;
+    grid-template-columns: repeat(3, 100px);
+    grid-gap: 5px;
+    justify-content: center;
+    margin-top: 20px;
+  }
+
+  .cell {
+    width: 100px;
+    height: 100px;
+    background: #222;
+    font-size: 40px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    border-radius: 10px;
+  }
+
+  .cell:hover {
+    background: #333;
+  }
+
+  button {
+    margin-top: 20px;
+    padding: 10px 20px;
+    background: #00ffcc;
+    border: none;
+    cursor: pointer;
+    font-weight: bold;
+  }
+</style>
+</head>
+
+<body>
+
+<h1>Tic Tac Toe</h1>
+<h2 id="status">Player X's Turn</h2>
+
+<div class="board" id="board"></div>
+
+<button onclick="resetGame()">Restart Game</button>
+
+<script>
+let board = ["", "", "", "", "", "", "", "", ""];
+let currentPlayer = "X";
+let gameActive = true;
+
+const status = document.getElementById("status");
+const boardDiv = document.getElementById("board");
+
+function createBoard() {
+  boardDiv.innerHTML = "";
+  board.forEach((cell, index) => {
+    const div = document.createElement("div");
+    div.classList.add("cell");
+    div.dataset.index = index;
+    div.innerText = cell;
+    div.addEventListener("click", handleClick);
+    boardDiv.appendChild(div);
+  });
+}
+
+function handleClick(e) {
+  const index = e.target.dataset.index;
+
+  if (board[index] !== "" || !gameActive) return;
+
+  board[index] = currentPlayer;
+  checkWinner();
+  currentPlayer = currentPlayer === "X" ? "O" : "X";
+  status.innerText = `Player ${currentPlayer}'s Turn`;
+  createBoard();
+}
+
+function checkWinner() {
+  const winPatterns = [
+    [0,1,2],[3,4,5],[6,7,8],
+    [0,3,6],[1,4,7],[2,5,8],
+    [0,4,8],[2,4,6]
+  ];
+
+  for (let pattern of winPatterns) {
+    const [a,b,c] = pattern;
+
+    if (board[a] && board[a] === board[b] && board[a] === board[c]) {
+      status.innerText = `🎉 Player ${board[a]} Wins!`;
+      gameActive = false;
+      return;
+    }
+  }
+
+  if (!board.includes("")) {
+    status.innerText = "🤝 Draw Game!";
+    gameActive = false;
+  }
+}
+
+function resetGame() {
+  board = ["", "", "", "", "", "", "", "", ""];
+  currentPlayer = "X";
+  gameActive = true;
+  status.innerText = "Player X's Turn";
+  createBoard();
+}
+
+createBoard();
+</script>
+
+</body>
+</html>
